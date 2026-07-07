@@ -666,6 +666,8 @@
             <a href="#academic" class="nav-link">Mathematical Foundations</a>
             <a href="#metrics" class="nav-link">Performance Metrics</a>
             <a href="#studio" class="nav-link">Interactive Studio</a>
+            <a href="demo.html" class="nav-link" style="color: #c084fc;">Algorithm Demo</a>
+            <a href="explorer.html" class="nav-link" style="color: #38bdf8;">Algorithms Explorer</a>
         </div>
         <a href="#studio" class="nav-btn">Launch Studio</a>
     </nav>
@@ -934,6 +936,18 @@
 
         // Load premium vector style graphic directly on Canvas so playground is immediately gorgeous
         function loadDefaultArtwork() {
+            const savedImgData = localStorage.getItem('delaunay_user_image');
+            if (savedImgData) {
+                const img = new Image();
+                img.onload = () => {
+                    srcImage = img;
+                    resizeCanvasToWorkspace();
+                    computeMesh();
+                };
+                img.src = savedImgData;
+                return;
+            }
+
             const canvasSize = 600;
             const buffer = document.createElement('canvas');
             buffer.width = canvasSize;
@@ -1051,6 +1065,30 @@
                     srcImage = img;
                     resizeCanvasToWorkspace();
                     computeMesh();
+
+                    // Compress and share image with Algorithms Explorer via localStorage
+                    const shareCanvas = document.createElement('canvas');
+                    const maxDim = 800;
+                    let sw = img.width;
+                    let sh = img.height;
+                    if (sw > maxDim || sh > maxDim) {
+                        if (sw > sh) {
+                            sh = Math.round(sh * maxDim / sw);
+                            sw = maxDim;
+                        } else {
+                            sw = Math.round(sw * maxDim / sh);
+                            sh = maxDim;
+                        }
+                    }
+                    shareCanvas.width = sw;
+                    shareCanvas.height = sh;
+                    const shareCtx = shareCanvas.getContext('2d');
+                    shareCtx.drawImage(img, 0, 0, sw, sh);
+                    try {
+                        localStorage.setItem('delaunay_user_image', shareCanvas.toDataURL('image/jpeg', 0.85));
+                    } catch (err) {
+                        console.warn("Could not save image to localStorage: ", err);
+                    }
                 };
                 img.src = e.target.result;
             };
